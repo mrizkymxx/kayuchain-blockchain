@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+results/server.log
+report/~$*
+report/*.tmp
+slides/render.ps1

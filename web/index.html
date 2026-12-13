@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KayuChain Explorer</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--mut:#5d6b78;--line:#dfe5ea;--pri:#14532d;--pri2:#1f7a45;--bad:#b42318;--badbg:#fdecea;--ok:#067647;--okbg:#e6f4ea;--warn:#93370d;--warnbg:#fff4e5;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;letter-spacing:.2px}header .sub{opacity:.8;font-size:12px}
+header .sp{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--pri2)}button.pri{background:var(--pri2);border-color:var(--pri2);color:#fff}button.dng{background:var(--bad);border-color:var(--bad);color:#fff}
+header button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+main{padding:16px 24px;max-width:1280px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.kv{color:var(--mut);font-size:12px}.mono{font-family:var(--mono);font-size:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-bad{background:var(--badbg);color:var(--bad)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-gray{background:#eef1f4;color:var(--mut)}
+.card.bad{border-color:#f1aeb5;background:#fffafa}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;font-weight:600;color:var(--mut)}
+nav button.on{color:var(--pri);border-bottom-color:var(--pri2)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{background:#f0f3f5;color:var(--mut);font-weight:600;font-size:12px}
+tr.click{cursor:pointer}tr.click:hover{background:#f7faf8}tr.sel{background:#eaf5ee}tr.bad td{background:var(--badbg)}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.panel h2{font-size:14px;margin:0 0 8px}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px dashed #b8c4cc}.tree>ul{border:none;padding-left:0}
+.tree li{margin:6px 0}.tree .n{background:#f7faf8;border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:inline-block}
+form.f{display:grid;grid-template-columns:130px 1fr;gap:8px 10px;align-items:center;max-width:560px}
+form.f label{color:var(--mut);font-size:12px}input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff}
+textarea{font-family:var(--mono);font-size:12px;min-height:90px}
+.res{margin-top:10px;padding:8px 10px;border-radius:6px;font-size:13px}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.no{background:var(--badbg);color:var(--bad)}
+.log div{padding:3px 0;border-bottom:1px solid #eef1f4;font-size:12.5px}.log .x{color:var(--bad)}
+.txrow{border-bottom:1px solid var(--line);padding:6px 0}.txrow:last-child{border:none}
+.hint{color:var(--mut);font-size:12px;margin:4px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>KayuChain Explorer</h1><div class="sub" id="netinfo">permissioned blockchain · Jepara timber &amp; furniture traceability</div></div>
+  <div class="sp"></div>
+  <button onclick="tick(30)" title="advance simulated clock">+30 days</button>
+  <button onclick="reset(true)">Reset (demo data)</button>
+  <button onclick="reset(false)">Reset (empty)</button>
+</header>
+<main>
+  <div class="cards" id="nodes"></div>
+  <nav id="tabs">
+    <button data-t="ledger" class="on">Ledger</button><button data-t="lots">Lots &amp; Traceability</button>
+    <button data-t="act">Transactions</button><button data-t="sec">Security Lab</button><button data-t="log">Activity</button>
+  </nav>
+
+  <section id="t-ledger">
+    <div class="hint">Each block commits to its transactions via a Merkle root and to the previous block via its hash. Select a node to inspect its local copy of the ledger.</div>
+    <div style="margin-bottom:8px">Node: <select id="nodeSel" style="width:auto" onchange="loadBlocks()"></select></div>
+    <div class="grid2"><div><table><thead><tr><th>#</th><th>Block hash</th><th>Prev</th><th>Merkle</th><th>Signer</th><th>Tx</th></tr></thead><tbody id="blocks"></tbody></table></div>
+    <div class="panel"><h2 id="bTitle">Block detail</h2><div id="bDetail" class="kv">Select a block.</div></div></div>
+  </section>
+
+  <section id="t-lots" hidden>
+    <div class="grid2"><div><table><thead><tr><th>Lot</th><th>Item</th><th>Qty</th><th>Owner</th><th>Status</th></tr></thead><tbody id="lots"></tbody></table></div>
+    <div class="panel"><h2 id="trTitle">Provenance</h2><div id="trace" class="kv">Select a lot to trace it back to its origin.</div></div></div>
+  </section>
+
+  <section id="t-act" hidden>
+    <div class="hint">Demo mode: the server signs on behalf of the selected participant (custodial keys). Every action becomes a signed transaction, validated by the business rules, then sealed into a block.</div>
+    <div class="grid2"><div class="panel"><h2>New transaction</h2>
+      <form class="f" onsubmit="return false">
+        <label>Action</label><select id="a_action" onchange="renderForm()">
+          <option value="create_lot">Register timber lot (Supplier)</option><option value="verify">Verify legality (Auditor / LVLK)</option>
+          <option value="transfer">Transfer ownership</option><option value="split">Split lot</option>
+          <option value="transform">Manufacture product (Manufacturer)</option><option value="flag">Flag lot (Regulator / Auditor)</option></select>
+        <label>Acting as</label><select id="a_actor"></select>
+        <span id="fields" style="display:contents"></span>
+        <span></span><button class="pri" onclick="submitAct()">Sign &amp; submit</button>
+      </form><div id="actRes"></div></div>
+      <div class="panel"><h2>Participants</h2><div id="actors"></div></div></div>
+  </section>
+
+  <section id="t-sec" hidden>
+    <div class="hint">Simulate an attacker editing the ledger stored on one node, then see how verification and the network respond.</div>
+    <div class="grid2"><div class="panel"><h2>1. Tamper with a node's local ledger</h2>
+      <form class="f" onsubmit="return false">
+        <label>Node</label><select id="s_node"></select>
+        <label>Block #</label><input id="s_block" type="number" min="1" value="4">
+        <label>Modification</label><select id="s_mut"></select>
+        <span></span><button class="dng" onclick="attack()">Apply modification</button>
+      </form><div id="attRes"></div>
+      <h2 style="margin-top:16px">2. Recover</h2>
+      <form class="f" onsubmit="return false"><label>Node</label><select id="h_node"></select><span></span><button class="pri" onclick="heal()">Re-sync from honest peers</button></form><div id="healRes"></div></div>
+      <div class="panel"><h2>Why it is detected</h2>
+        <p class="kv">Any change to a transaction changes its hash, so the block's Merkle root no longer matches. Even if the attacker recomputes the Merkle root and every later hash, the validators' signatures on those blocks become invalid, and the other nodes still hold the original chain.</p>
+        <p class="kv">Try the same edit with different modifications, then check the node cards at the top: the first corrupted block is reported.</p></div></div>
+  </section>
+
+  <section id="t-log" hidden><div class="panel log" id="log"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const short=(h,n=10)=>h?h.slice(0,n)+'…':'';
+const fmt=ts=>new Date(ts*1000).toISOString().replace('T',' ').slice(0,16);
+const api=async(p,body)=>{const r=await fetch('/api/'+p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});return r.json()};
+let ST=null, curTab='ledger', selLot=null;
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{curTab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['ledger','lots','act','sec','log'].forEach(t=>$('t-'+t).hidden=t!==curTab);refresh()});
+
+async function refresh(){
+  ST=await api('status');
+  $('netinfo').textContent=`${ST.network} · ${ST.consensus} consensus · ${ST.validators} validators · ${ST.counts.txs} tx · ${ST.counts.lots} lots · clock ${fmt(ST.clock)} UTC`;
+  $('nodes').innerHTML=ST.nodes.map(n=>`<div class="card ${n.valid?'':'bad'}"><h3>${n.node}
+     <span class="badge ${n.validator?'b-warn':'b-gray'}">${n.validator?'validator':'full node'}</span>
+     <span class="badge ${n.online?'b-ok':'b-gray'}">${n.online?'online':'offline'}</span></h3>
+     <div>Height <b>${n.height}</b> · mempool ${n.mempool}</div><div class="kv mono">head ${short(n.head,16)}</div>
+     <div style="margin-top:6px">${n.valid?'<span class="badge b-ok">chain valid</span>':`<span class="badge b-bad">TAMPERED · block #${n.bad_index} · ${n.code}</span>`}</div></div>`).join('');
+  const nodeOpts=ST.nodes.map(n=>`<option>${n.node}</option>`).join('');
+  for(const id of ['nodeSel','s_node','h_node']){const el=$(id),v=el.value;el.innerHTML=nodeOpts;if(v)el.value=v}
+  if(!$('s_mut').options.length)$('s_mut').innerHTML=ST.mutations.map(m=>`<option value="${m}">${m.replace(/_/g,' ')}</option>`).join('');
+  if(!$('a_actor').options.length)$('a_actor').innerHTML=ST.actors.map(a=>`<option value="${a.key}">${esc(a.name)} (${a.role})</option>`).join('');
+  $('actors').innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Public key</th></tr></thead><tbody>'+ST.actors.map(a=>`<tr><td>${esc(a.name)}</td><td><span class="badge b-gray">${a.role}</span></td><td class="mono">${short(a.pub,14)}</td></tr>`).join('')+'</tbody></table>';
+  $('log').innerHTML=ST.events.slice().reverse().map(e=>`<div class="${e.startsWith('DITOLAK')||e.startsWith('[SERANGAN]')?'x':''}">${esc(e)}</div>`).join('');
+  if(curTab==='ledger')loadBlocks(); if(curTab==='lots')loadLots(); if(!$('fields').innerHTML)renderForm();
+}
+async function loadBlocks(){
+  const d=await api('blocks/'+$('nodeSel').value);
+  $('blocks').innerHTML=d.blocks.map(b=>`<tr class="click ${b.bad?'bad':''}" onclick="showBlock('${d.node}',${b.index},this)"><td>${b.index}</td><td class="mono">${short(b.hash)}</td><td class="mono">${short(b.prev,6)}</td><td class="mono">${short(b.merkle,6)}</td><td>${esc(b.validator)}</td><td>${b.tx_count}</td></tr>`).join('');
+}
+async function showBlock(node,i,tr){
+  document.querySelectorAll('#blocks tr').forEach(r=>r.classList.remove('sel'));tr&&tr.classList.add('sel');
+  const b=await api(`block/${node}/${i}`);const h=b.header;
+  $('bTitle').textContent=`Block #${i}`;
+  $('bDetail').innerHTML=`<div class="mono" style="word-break:break-all">hash ${b.hash}<br>prev ${h.prev_hash}<br>merkle ${h.merkle_root}</div>
+   <div style="margin:6px 0">time ${fmt(h.timestamp)} UTC · consensus ${h.consensus} · ${b.sig?'signed by validator':'—'}</div>
+   ${b.txs.map(t=>`<div class="txrow"><span class="badge b-gray">${t.type}</span> ${t.sig_ok?'<span class="badge b-ok">sig ok</span>':'<span class="badge b-bad">sig INVALID</span>'}
+     <div>${esc(t.summary)}</div><div class="kv">by ${esc(t.sender_name)} · nonce ${t.nonce} · <span class="mono">${short(t.tx_id,12)}</span></div></div>`).join('')||'<div class="kv">no transactions</div>'}`;
+}
+async function loadLots(){
+  const l=await api('lots');
+  $('lots').innerHTML=l.map(x=>`<tr class="click ${selLot===x.lot_id?'sel':''}" onclick="showTrace('${x.lot_id}')"><td class="mono">${x.lot_id}</td><td>${esc(x.name)}<div class="kv">${x.kind}</div></td>
+    <td>${x.units?x.units+' unit<div class="kv">'+x.volume_m3+' m³ wood</div>':x.volume_m3+' m³'}</td><td>${esc(x.owner)}</td>
+    <td><span class="badge ${x.status==='ACTIVE'?'b-ok':'b-gray'}">${x.status}</span> ${x.verified?'<span class="badge b-ok">verified</span>':'<span class="badge b-warn">unverified</span>'}${x.tainted?' <span class="badge b-bad">FLAGGED</span>':''}</td></tr>`).join('')||'<tr><td colspan=5 class="kv">No lots yet. Use the Transactions tab or reset with demo data.</td></tr>';
+}
+function treeHtml(n){
+  const v=n.verified;const badge=v?(v.valid_now?'<span class="badge b-ok">verified</span>':'<span class="badge b-bad">expired</span>'):'<span class="badge b-warn">unverified</span>';
+  const org=n.origin?`<div class="kv">origin: ${esc(n.origin.desa)}, ${esc(n.origin.kecamatan)}, ${esc(n.origin.kabupaten)}${n.origin.lat!==undefined?' ('+n.origin.lat+', '+n.origin.lon+')':''}</div>`:'';
+  const hist=n.history.map(h=>`${h.type.toLowerCase()} · #${h.height}`).join(' → ');
+  return `<li><div class="n"><b class="mono">${n.lot_id}</b> ${esc(n.name)} · ${n.units?n.units+' unit / ':''}${n.volume_m3} m³ ${badge} ${n.flagged?'<span class="badge b-bad">FLAGGED: '+esc(n.flagged)+'</span>':''}
+   <div class="kv">owner ${esc(n.owner)} · ${n.status}</div>${org}<div class="kv">${hist}</div></div>${n.parents.length?'<ul>'+n.parents.map(treeHtml).join('')+'</ul>':''}</li>`;
+}
+async function showTrace(id){
+  selLot=id;loadLots();const r=await api('trace/'+id);const c=r.checks;
+  $('trTitle').textContent='Provenance of '+id;
+  $('trace').innerHTML=`<div class="res ${c.lolos?'ok':'no'}"><b>${c.lolos?'PASS':'FAIL'}</b> · all raw material verified: ${c.semua_bahan_baku_terverifikasi?'yes':'no'} · no flagged ancestor: ${c.tidak_ada_lot_ditandai?'yes':'no'} · ${c.jumlah_lot_leluhur} lots in lineage<br>origin: ${c.asal.map(esc).join('; ')||'—'}</div>
+   <div class="tree" style="margin-top:10px"><ul>${treeHtml(r.tree)}</ul></div>
+   <h2 style="margin-top:12px">Documents (hash stored on-chain)</h2>
+   ${r.docs.map((d,i)=>`<div class="txrow"><b>${esc(d.type)}</b> <span class="kv">by ${esc(d.by)}</span><div class="mono kv">${d.hash}</div>${d.has_file?`<button onclick="openDoc('${id}','${d.hash}')">Check file…</button>`:''}</div>`).join('')}
+   <div id="docBox"></div>`;
+}
+async function openDoc(lot,h){
+  const d=await api('doc/'+h);
+  $('docBox').innerHTML=`<div class="hint">Off-chain document. Edit the text to simulate a forged file, then verify it against the on-chain hash.</div><textarea id="docText">${esc(d.text)}</textarea><div style="margin-top:6px"><button class="pri" onclick="verifyDoc('${lot}')">Verify against ledger</button></div><div id="docRes"></div>`;
+}
+async function verifyDoc(lot){
+  const r=await api('verify-doc',{lot_id:lot,text:$('docText').value});
+  $('docRes').innerHTML=`<div class="res ${r.match?'ok':'no'}">${r.match?'MATCH · '+esc(r.doc):'MISMATCH · file differs from the hash recorded on the ledger'}<div class="mono">sha256 ${r.hash}</div></div>`;
+}
+const FORMS={
+ create_lot:[['species','Species','Jati (Tectona grandis)'],['volume_m3','Volume (m³)','5.000'],['desa','Village','Sukamaju'],['kecamatan','Sub-district','Batealit']],
+ verify:[['lot_id','Lot ID',''],['days','Valid for (days)','120'],['doc_type','Document type','S-LK / V-Legal']],
+ transfer:[['lot_id','Lot ID',''],['to','Recipient (key)','ikm']],
+ split:[['lot_id','Lot ID',''],['parts','Parts (m³, comma)','2.000,3.000']],
+ transform:[['inputs','Input lots (comma)',''],['name','Product','Meja Makan Jati'],['units','Units','10'],['wood_volume_m3','Wood volume (m³)','4.000']],
+ flag:[['lot_id','Lot ID',''],['reason','Reason','Origin document does not match field inspection']]};
+function renderForm(){
+  const a=$('a_action').value;
+  $('fields').innerHTML=FORMS[a].map(([k,l,v])=>`<label>${l}</label><input id="f_${k}" value="${esc(v)}">`).join('');
+  const pref={create_lot:'kth',verify:'lvlk',transfer:'kth',split:'koperasi',transform:'ikm',flag:'regulator'}[a];
+  if($('a_actor').querySelector(`option[value="${pref}"]`))$('a_actor').value=pref;
+}
+async function submitAct(){
+  const a=$('a_action').value;const body={action:a,actor:$('a_actor').value};
+  FORMS[a].forEach(([k])=>body[k]=$('f_'+k).value);
+  const r=await api('act',body);
+  $('actRes').innerHTML=`<div class="res ${r.accepted?'ok':'no'}">${r.accepted?'Accepted · sealed in block #'+r.block:'Rejected · '+esc(r.reason)}</div>`;refresh();
+}
+async function attack(){
+  const r=await api('attack',{node:$('s_node').value,block:$('s_block').value,mutation:$('s_mut').value});
+  const i=r.integrity;
+  $('attRes').innerHTML=r.applied?`<div class="res no">Ledger on ${$('s_node').value} modified. Integrity check: ${i.ok?'passed (undetected!)':'<b>FAILED</b> at block #'+i.bad_index+' · '+i.code+' · '+esc(i.msg)}</div>`:`<div class="res no">${esc(r.reason)}</div>`;refresh();
+}
+async function heal(){
+  const r=await api('heal',{node:$('h_node').value});
+  $('healRes').innerHTML=`<div class="res ${r.integrity.ok?'ok':'no'}">${r.healed?'Ledger replaced with the longest valid chain from peers.':'No change.'} Integrity: ${r.integrity.ok?'valid':'still invalid'}</div>`;refresh();
+}
+async function reset(seed){await api('reset',{seed});selLot=null;$('actRes').innerHTML='';$('trace').textContent='Select a lot to trace it back to its origin.';refresh()}
+async function tick(d){await api('tick',{days:d});refresh()}
+async function init(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  await refresh();
+  if(p.get('tab')){document.querySelector(`#tabs button[data-t="${p.get('tab')}"]`).click();await new Promise(r=>setTimeout(r,400))}
+  if(p.get('node')){$('nodeSel').value=p.get('node');await loadBlocks()}
+  if(p.get('block')){const rows=document.querySelectorAll('#blocks tr');if(rows[+p.get('block')])rows[+p.get('block')].click()}
+  if(p.get('lot')){await showTrace(p.get('lot'));if(p.get('doc')){const h=document.querySelector('#trace button');if(h)h.click()}}
+}
+init();
+</script>
+</body>
+</html>

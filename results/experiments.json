@@ -1,0 +1,596 @@
+{
+ "e1": {
+  "rows": [
+   {
+    "no": "S1",
+    "skenario": "Transaksi diubah setelah ditandatangani (tanda tangan palsu)",
+    "harapan": "BAD_SIGNATURE",
+    "hasil": "BAD_SIGNATURE",
+    "lolos": true
+   },
+   {
+    "no": "S2",
+    "skenario": "Pengirim tidak terdaftar membuat lot",
+    "harapan": "UNREGISTERED",
+    "hasil": "UNREGISTERED",
+    "lolos": true
+   },
+   {
+    "no": "S3",
+    "skenario": "Pengrajin mencoba mendaftarkan lot kayu (bukan peran pemasok)",
+    "harapan": "FORBIDDEN",
+    "hasil": "FORBIDDEN",
+    "lolos": true
+   },
+   {
+    "no": "S4",
+    "skenario": "Pemasok memindahkan lot yang sudah dijual (double spend)",
+    "harapan": "NOT_OWNER",
+    "hasil": "NOT_OWNER",
+    "lolos": true
+   },
+   {
+    "no": "S5",
+    "skenario": "Memindahkan bahan baku yang sudah menjadi produk",
+    "harapan": "BAD_STATE",
+    "hasil": "BAD_STATE",
+    "lolos": true
+   },
+   {
+    "no": "S6",
+    "skenario": "Replay transaksi lama yang sudah tercatat",
+    "harapan": "BAD_NONCE",
+    "hasil": "BAD_NONCE",
+    "lolos": true
+   },
+   {
+    "no": "S7",
+    "skenario": "Produksi mengklaim volume kayu 3,5 m³ dari bahan baku 2,0 m³ (pencucian volume)",
+    "harapan": "YIELD_EXCEEDED",
+    "hasil": "YIELD_EXCEEDED",
+    "lolos": true
+   },
+   {
+    "no": "S8",
+    "skenario": "Rendemen tidak wajar (0,1 m³ dari 2,0 m³; limbah berlebih)",
+    "harapan": "YIELD_TOO_LOW",
+    "hasil": "YIELD_TOO_LOW",
+    "lolos": true
+   },
+   {
+    "no": "S9",
+    "skenario": "Kayu belum diverifikasi LVLK diedarkan ke pengrajin",
+    "harapan": "NOT_VERIFIED",
+    "hasil": "NOT_VERIFIED",
+    "lolos": true
+   },
+   {
+    "no": "S10",
+    "skenario": "Eksportir mengirim produk ke auditor (jalur tidak sah)",
+    "harapan": "BAD_ROUTE",
+    "hasil": "BAD_ROUTE",
+    "lolos": true
+   },
+   {
+    "no": "S11",
+    "skenario": "Pemecahan lot: jumlah pecahan 2,5 m³ dari lot 2,0 m³",
+    "harapan": "VOLUME_MISMATCH",
+    "hasil": "VOLUME_MISMATCH",
+    "lolos": true
+   },
+   {
+    "no": "S12",
+    "skenario": "Payload cacat (tipe data salah) tidak menjatuhkan node",
+    "harapan": "NO_LOT",
+    "hasil": "NO_LOT",
+    "lolos": true
+   },
+   {
+    "no": "S13",
+    "skenario": "V-Legal produk berlaku lebih lama daripada verifikasi bahan bakunya",
+    "harapan": "VALIDITY_EXCEEDS_ROOT",
+    "hasil": "VALIDITY_EXCEEDS_ROOT",
+    "lolos": true
+   },
+   {
+    "no": "S14",
+    "skenario": "Pengrajin memverifikasi produknya sendiri",
+    "harapan": "FORBIDDEN",
+    "hasil": "FORBIDDEN",
+    "lolos": true
+   },
+   {
+    "no": "S15",
+    "skenario": "Lot bahan baku ditandai regulator; produk turunannya dilarang beredar",
+    "harapan": "TAINTED",
+    "hasil": "TAINTED",
+    "lolos": true
+   },
+   {
+    "no": "S16",
+    "skenario": "Verifikasi kedaluwarsa (20 hari setelah masa berlaku 10 hari)",
+    "harapan": "NOT_VERIFIED",
+    "hasil": "NOT_VERIFIED",
+    "lolos": true
+   }
+  ],
+  "lolos": 16,
+  "total": 16,
+  "main_flow": {
+   "blok": 8,
+   "transaksi": 16,
+   "lot": 5,
+   "node": 4,
+   "konsisten": true
+  }
+ },
+ "e2": {
+  "n_blocks": 40,
+  "n_tx": 724,
+  "attacks": {
+   "A": "Ubah data saja",
+   "B": "Ubah + hitung ulang hash",
+   "C": "Ubah + hash ulang + tanda tangan penyerang",
+   "D": "Ubah + hash ulang + tanda tangan satu validator yang kuncinya bocor",
+   "E": "Seperti D, ditambah tanda tangan ulang transaksi dengan kunci pengguna (orang dalam penuh)"
+  },
+  "results": {
+   "A": {
+    "trials": 72,
+    "links": 72,
+    "consensus": 72,
+    "full": 72,
+    "peer": 72,
+    "by_mut": {
+     "ubah_volume": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_penerima": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_hash_dokumen": {
+      "n": 12,
+      "full": 12
+     },
+     "hapus_transaksi": {
+      "n": 12,
+      "full": 12
+     },
+     "tukar_urutan": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_waktu_blok": {
+      "n": 12,
+      "full": 12
+     }
+    }
+   },
+   "B": {
+    "trials": 72,
+    "links": 12,
+    "consensus": 72,
+    "full": 72,
+    "peer": 72,
+    "by_mut": {
+     "ubah_volume": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_penerima": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_hash_dokumen": {
+      "n": 12,
+      "full": 12
+     },
+     "hapus_transaksi": {
+      "n": 12,
+      "full": 12
+     },
+     "tukar_urutan": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_waktu_blok": {
+      "n": 12,
+      "full": 12
+     }
+    }
+   },
+   "C": {
+    "trials": 72,
+    "links": 12,
+    "consensus": 72,
+    "full": 72,
+    "peer": 72,
+    "by_mut": {
+     "ubah_volume": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_penerima": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_hash_dokumen": {
+      "n": 12,
+      "full": 12
+     },
+     "hapus_transaksi": {
+      "n": 12,
+      "full": 12
+     },
+     "tukar_urutan": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_waktu_blok": {
+      "n": 12,
+      "full": 12
+     }
+    }
+   },
+   "D": {
+    "trials": 72,
+    "links": 12,
+    "consensus": 12,
+    "full": 71,
+    "peer": 72,
+    "by_mut": {
+     "ubah_volume": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_penerima": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_hash_dokumen": {
+      "n": 12,
+      "full": 12
+     },
+     "hapus_transaksi": {
+      "n": 12,
+      "full": 12
+     },
+     "tukar_urutan": {
+      "n": 12,
+      "full": 11
+     },
+     "ubah_waktu_blok": {
+      "n": 12,
+      "full": 12
+     }
+    }
+   },
+   "E": {
+    "trials": 72,
+    "links": 12,
+    "consensus": 12,
+    "full": 63,
+    "peer": 72,
+    "by_mut": {
+     "ubah_volume": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_penerima": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_hash_dokumen": {
+      "n": 12,
+      "full": 3
+     },
+     "hapus_transaksi": {
+      "n": 12,
+      "full": 12
+     },
+     "tukar_urutan": {
+      "n": 12,
+      "full": 12
+     },
+     "ubah_waktu_blok": {
+      "n": 12,
+      "full": 12
+     }
+    }
+   }
+  },
+  "reps_per_mutation": 12,
+  "mutations": [
+   "ubah_volume",
+   "ubah_penerima",
+   "ubah_hash_dokumen",
+   "hapus_transaksi",
+   "tukar_urutan",
+   "ubah_waktu_blok"
+  ],
+  "pow_rewrite": [
+   {
+    "bits": 8,
+    "blok_ditulis_ulang": 1,
+    "percobaan_hash": 9,
+    "detik": 0.0003260000012232922,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 8,
+    "blok_ditulis_ulang": 5,
+    "percobaan_hash": 1015,
+    "detik": 0.014566499994543847,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 8,
+    "blok_ditulis_ulang": 10,
+    "percobaan_hash": 1727,
+    "detik": 0.022597000002861023,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 12,
+    "blok_ditulis_ulang": 1,
+    "percobaan_hash": 654,
+    "detik": 0.007046899998385925,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 12,
+    "blok_ditulis_ulang": 5,
+    "percobaan_hash": 27228,
+    "detik": 0.33570139999937965,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 12,
+    "blok_ditulis_ulang": 10,
+    "percobaan_hash": 55326,
+    "detik": 0.684328600000299,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 14,
+    "blok_ditulis_ulang": 1,
+    "percobaan_hash": 8578,
+    "detik": 0.22875219999696128,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 14,
+    "blok_ditulis_ulang": 5,
+    "percobaan_hash": 99854,
+    "detik": 1.2572893000033218,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 14,
+    "blok_ditulis_ulang": 10,
+    "percobaan_hash": 224585,
+    "detik": 3.053573299999698,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 16,
+    "blok_ditulis_ulang": 1,
+    "percobaan_hash": 152133,
+    "detik": 2.175778899996658,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 16,
+    "blok_ditulis_ulang": 5,
+    "percobaan_hash": 161289,
+    "detik": 2.021145399994566,
+    "lolos_verifikasi_setelah_remine": true
+   },
+   {
+    "bits": 16,
+    "blok_ditulis_ulang": 10,
+    "percobaan_hash": 564058,
+    "detik": 6.944186100001389,
+    "lolos_verifikasi_setelah_remine": true
+   }
+  ]
+ },
+ "e3": {
+  "throughput_poa": [
+   {
+    "tx_per_blok": 6,
+    "blok": 66,
+    "tx": 400,
+    "detik": 1.1073851999972248,
+    "tx_per_detik": 361.21125693300075
+   },
+   {
+    "tx_per_blok": 18,
+    "blok": 22,
+    "tx": 400,
+    "detik": 1.0525873000005959,
+    "tx_per_detik": 380.01598537220957
+   },
+   {
+    "tx_per_blok": 48,
+    "blok": 8,
+    "tx": 388,
+    "detik": 0.9959172999951988,
+    "tx_per_detik": 389.5905814688333
+   },
+   {
+    "tx_per_blok": 96,
+    "blok": 4,
+    "tx": 388,
+    "detik": 0.9894865000023856,
+    "tx_per_detik": 392.1225807517986
+   },
+   {
+    "tx_per_blok": 198,
+    "blok": 3,
+    "tx": 598,
+    "detik": 1.5292782000033185,
+    "tx_per_detik": 391.03414931220647
+   }
+  ],
+  "pow": [
+   {
+    "bits": 8,
+    "detik_rerata": 0.0026476500006538117,
+    "percobaan_rerata": 222.125,
+    "teori": 256
+   },
+   {
+    "bits": 12,
+    "detik_rerata": 0.04213157499907538,
+    "percobaan_rerata": 3752,
+    "teori": 4096
+   },
+   {
+    "bits": 14,
+    "detik_rerata": 0.2345698250001078,
+    "percobaan_rerata": 19365.875,
+    "teori": 16384
+   },
+   {
+    "bits": 16,
+    "detik_rerata": 0.8320814875005453,
+    "percobaan_rerata": 73335.375,
+    "teori": 65536
+   },
+   {
+    "bits": 18,
+    "detik_rerata": 3.5605848249979317,
+    "percobaan_rerata": 307914.5,
+    "teori": 262144
+   },
+   {
+    "bits": 20,
+    "detik_rerata": 10.333115300001737,
+    "percobaan_rerata": 898235.75,
+    "teori": 1048576
+   }
+  ],
+  "verify": [
+   {
+    "blok": 10,
+    "tx": 166,
+    "detik_full": 0.0530466999989585,
+    "detik_links": 0.002231700003903825
+   },
+   {
+    "blok": 25,
+    "tx": 436,
+    "detik_full": 0.1310352000000421,
+    "detik_links": 0.005714099999750033
+   },
+   {
+    "blok": 50,
+    "tx": 886,
+    "detik_full": 0.25735569999960717,
+    "detik_links": 0.012372500001220033
+   },
+   {
+    "blok": 100,
+    "tx": 1786,
+    "detik_full": 0.5126667999938945,
+    "detik_links": 0.02515760000096634
+   },
+   {
+    "blok": 150,
+    "tx": 2686,
+    "detik_full": 0.7496976000038558,
+    "detik_links": 0.036523599999782164
+   },
+   {
+    "blok": 200,
+    "tx": 3586,
+    "detik_full": 1.1595602000015788,
+    "detik_links": 0.04793049999716459
+   }
+  ],
+  "storage": {
+   "tx_bytes_rerata": 485.39872364039957,
+   "tx_bytes_maks": 564,
+   "header_plus_sig_bytes": 459.4577114427861,
+   "total_bytes": 1867351,
+   "tx": 3604,
+   "blok": 201
+  },
+  "merkle": [
+   {
+    "n": 1,
+    "langkah": 0,
+    "bytes": 0
+   },
+   {
+    "n": 4,
+    "langkah": 2,
+    "bytes": 64
+   },
+   {
+    "n": 16,
+    "langkah": 4,
+    "bytes": 128
+   },
+   {
+    "n": 64,
+    "langkah": 6,
+    "bytes": 192
+   },
+   {
+    "n": 256,
+    "langkah": 8,
+    "bytes": 256
+   },
+   {
+    "n": 1024,
+    "langkah": 10,
+    "bytes": 320
+   }
+  ],
+  "crypto": {
+   "sign_us": 50.03040000156034,
+   "verify_us": 138.13334999940707,
+   "sha256_us": 2.053534999868134
+  },
+  "sqlite": {
+   "baris": 3604,
+   "detik": 0.006044500005373266,
+   "baris_per_detik": 596244.5192813665
+  }
+ },
+ "e4": [
+  {
+   "lot": 120,
+   "produk": 60,
+   "tx": 364,
+   "ms_rerata": 0.012213333320687525,
+   "ms_maks": 0.023699998564552516,
+   "benar": 60
+  },
+  {
+   "lot": 360,
+   "produk": 180,
+   "tx": 1084,
+   "ms_rerata": 0.012351111702931425,
+   "ms_maks": 0.10599999950500205,
+   "benar": 180
+  },
+  {
+   "lot": 720,
+   "produk": 360,
+   "tx": 2164,
+   "ms_rerata": 0.013042777835734239,
+   "ms_maks": 0.18850000196835026,
+   "benar": 360
+  }
+ ],
+ "meta": {
+  "seed": 2026,
+  "python": "3.11.16",
+  "waktu_total_detik": 2.0100221633911133
+ }
+}
